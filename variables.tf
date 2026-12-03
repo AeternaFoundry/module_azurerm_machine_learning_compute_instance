@@ -55,6 +55,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.machine_learning_compute_instances : (
+        v.authorization_type == null || (contains(["personal"], v.authorization_type))
+      )
+    ])
+    error_message = "must be one of: personal"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_compute_instances : (
         v.assign_to_user == null || (v.assign_to_user.tenant_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.assign_to_user.tenant_id))))
       )
     ])
@@ -71,11 +79,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.machine_learning_compute_instances : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_compute_instances : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
