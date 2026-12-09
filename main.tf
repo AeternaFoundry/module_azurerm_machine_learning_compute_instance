@@ -33,5 +33,14 @@ resource "azurerm_machine_learning_compute_instance" "machine_learning_compute_i
       public_key = ssh.value.public_key
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 
