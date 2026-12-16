@@ -64,10 +64,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.machine_learning_compute_instances : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.machine_learning_workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_compute_instances : (
         v.authorization_type == null || (contains(["personal"], v.authorization_type))
       )
     ])
-    error_message = "must be one of: personal"
+    error_message = "must be one of: \"personal\""
   }
   validation {
     condition = alltrue([
@@ -91,7 +99,23 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_compute_instances : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_compute_instances : (
+        v.subnet_resource_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.subnet_resource_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -101,6 +125,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
